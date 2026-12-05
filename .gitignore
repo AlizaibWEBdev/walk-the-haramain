@@ -1,0 +1,11 @@
+node_modules
+dist
+
+# Naat / audio recordings belong to their reciters and producers: they are not part of this repository.
+# Put your own files in public/ and list them in src/data/config.js (AUDIO.naats).
+public/**/*.mp3
+public/**/*.m4a
+public/**/*.ogg
+public/**/*.wav
+public/**/*.aac
+public/**/*.opus
