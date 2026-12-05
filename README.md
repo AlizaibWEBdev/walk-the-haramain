@@ -15,8 +15,15 @@ npm run build    # makes the finished site in dist/ (upload that folder to any w
 npm run preview  # check the built site locally
 ```
 
-Controls: W A S D or arrow keys to walk, Shift to run, drag to look around, V for first / third person. Everything
-else (time of day, graphics, naats, view, quick travel) is in the ⚙ Settings button. On phones a joystick appears.
+Controls:
+
+- **Computer:** W A S D or arrow keys to walk, Shift to run, drag with the mouse to look around, mouse wheel to
+  zoom (third person), V for first / third person.
+- **Phone and tablet** (detected automatically): touch the left part of the screen and a see-through joystick
+  appears under your thumb (push it to the edge to run); drag on the right part to look around; pinch to zoom.
+  Both thumbs work at the same time. Portrait and landscape both work; the view widens on tall screens.
+
+Everything else (time of day, graphics, naats, view, quick travel, full screen) is in the ⚙ Settings button.
 
 ## Naats (background audio)
 
@@ -58,7 +65,7 @@ src/
     timeOfDay.js           Day / Golden / Night
     quality.js             Low / Medium / High graphics, and dynamic resolution (keeps it at about 28+ fps)
     collision.js           walls the player can't walk through (kept in a grid for speed), and ground height (hills)
-    input.js               keyboard, mouse, joystick
+    input.js               keyboard, mouse, touch: phone/tablet detection, floating joystick, look, pinch
     audio.js               naats (random order, on/off in Settings), crowd sound and adhan hooks
   player/                  the pilgrim and the camera (3rd person, or 1st person with V)
   ui/menu.js               the ⚙ Settings panel: time of day, graphics, naats, view, go to

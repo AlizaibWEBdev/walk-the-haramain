@@ -13,6 +13,7 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { addFloorTriangles } from './floors.js';
 
 // how far a thing of bounding radius r stays drawn (m)
 const cullDistance = r => r < .6 ? 110 : r < 2 ? 230 : r < 6 ? 520 : r < 20 ? 1300 : Infinity;
@@ -62,6 +63,18 @@ export function optimizeStatic(root, isInside) {
     o.children.forEach(walk);
   };
   root.children.forEach(walk);
+
+  // walkable surfaces, so people stand on the marble and carpets instead of sinking into them (core/floors.js)
+  for (const o of plain) addFloorTriangles(o.geometry, o.matrixWorld);
+  for (const im of inst) {
+    const g = im.geometry, triangles = (g.index ? g.index.count : g.attributes.position.count) / 3;
+    if (triangles > 200 || triangles * im.count > 200000) continue;   // detailed things (palms, lamps) are not floors
+    for (let i = 0; i < im.count; i++) {
+      im.getMatrixAt(i, m4);
+      addFloorTriangles(g, m4.premultiply(im.matrixWorld));
+    }
+  }
+
   const out = new THREE.Group();
   out.name = 'static';
   out.matrixAutoUpdate = false;

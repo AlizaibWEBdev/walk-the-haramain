@@ -1,6 +1,6 @@
 /* Shared materials used across scenes. */
 import * as THREE from 'three';
-import { lambert, canvasTexture, macroVariation } from './helpers.js';
+import { lambert, canvasTexture, macroVariation, CANVAS_OPTIONS } from './helpers.js';
 import { glowAtNight } from './timeOfDay.js';
 import { photoTexture } from './photos.js';
 
@@ -121,7 +121,7 @@ export function signMaterial(text) {
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 112;
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', CANVAS_OPTIONS);
   g.fillStyle = '#0f6b4a';
   g.fillRect(0, 0, 512, 112);
   g.strokeStyle = '#d4a62a';

@@ -16,7 +16,7 @@ import { onQuality } from '../../core/quality.js';
 
 const TILE = 40;
 // per graphics setting: radius of the detailed graves around the player, and how far the simple ones are drawn
-const RANGE = { Low: [14, 110], Medium: [20, 170], High: [30, 260] };
+const RANGE = { Low: [14, 110], Medium: [20, 170], High: [30, 260], Ultra: [45, 400] };
 
 // seeded random numbers, so the shapes are the same on every visit
 let seed = 7;

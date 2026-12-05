@@ -1,15 +1,15 @@
 /* The retractable umbrellas: the big ones of the outer courtyards (pink granite pillars) and smaller ones
- * in the two inner courtyards (white marble pillars). They open and close slowly at random.
+ * in the two inner courtyards (white marble pillars). Most are open by day and closed at night (time of day).
  * Fabric from reference renders: white, with blue edges and blue wave marks. */
 import * as THREE from 'three';
 import { addObject, box, cylinder, lambert, instanced, canvasTexture, dummy } from '../../core/helpers.js';
 import { mats } from '../../core/materials.js';
 import { solid } from '../../core/collision.js';
-import { glowAtNight } from '../../core/timeOfDay.js';
+import { glowAtNight, onTimeOfDay } from '../../core/timeOfDay.js';
 import { onQuality } from '../../core/quality.js';
 import { COURTYARDS, DOORWAYS, WALL_X, WALL_S, WALL_N, OLD_X, WING_S, nearMinaret } from './layout.js';
 
-const OPEN_SPEED = .35;   // fraction per second
+const OPEN_SPEED = .12;   // fraction per second: a slow, mechanical unfolding (about 8 s)
 
 /* ---- shared looks ---- */
 
@@ -150,7 +150,9 @@ mistMat.uniforms.time = mistUniforms.time;   // shared, so update() can drive it
 
 /** One set of umbrellas at [x, z], all of size k (1 = the big outer ones). Returns { update, setShown, count }. */
 function umbrellaSet(spots, k, pillarMap, fans) {
-  const list = spots.map(([x, z]) => { const open = Math.random() < .25 ? 0 : 1; return { x, z, a: open, target: open, timer: Math.random() * 30 }; });
+  // each umbrella has a fixed place in the order they open: with openShare = .8 the first 80% are open. So the mix
+  // stays the same while you walk, and changes only when the time of day changes.
+  const list = spots.map(([x, z]) => ({ x, z, rank: Math.random(), a: 1, target: 1 }));
   const at = (y, sx = 1, sy = 1, sz = 1) => list.map(u => [u.x, y * k, u.z, sx * k, sy * k, sz * k]);
   const parts = [
     instanced(shaftGeo, lambert(0xffffff, { map: pillarMap }), at(3.3)),
@@ -188,8 +190,21 @@ function umbrellaSet(spots, k, pillarMap, fans) {
     morph.morphTargetInfluences[0] = 1 - u.a;
     canopy.setMorphAt(i, morph);
   }
-  list.forEach((u, i) => { setCanopy(i); u.solid = solid(u.x, u.z, 1.4 * k, 1.4 * k); });
-  canopy.morphTexture.needsUpdate = true;
+  list.forEach((u, i) => { u.solid = solid(u.x, u.z, 1.4 * k, 1.4 * k); });
+  // three.js sizes the morph texture by `count` at the first setMorphAt: write them all now, while every umbrella is
+  // still counted (lower graphics settings shrink `count` later, and the hidden ones would then fall off its end)
+  list.forEach((u, i) => setCanopy(i));
+  let animating = false, first = true;
+  /** Open the share `openShare` (0..1) of the umbrellas, the rest closed. They move slowly, except the first time. */
+  function setOpenShare(openShare) {
+    list.forEach((u, i) => {
+      u.target = u.rank < openShare ? 1 : 0;
+      if (first) { u.a = u.target; setCanopy(i); }
+    });
+    if (first) canopy.morphTexture.needsUpdate = canopy.instanceMatrix.needsUpdate = true;
+    first = false;
+    animating = true;
+  }
 
   let shown = list.length;
   return {
@@ -201,12 +216,12 @@ function umbrellaSet(spots, k, pillarMap, fans) {
       parts.forEach(o => o.count = shown * (o.userData.perUmbrella || 1));
       list.forEach((u, i) => u.solid.enabled = i < shown);
     },
+    setOpenShare,
     update(dt) {
+      if (!animating) return;
       let moved = false;
-      for (let i = 0; i < shown; i++) {
+      for (let i = 0; i < list.length; i++) {
         const u = list[i];
-        u.timer -= dt;
-        if (u.timer < 0) { u.target = 1 - u.target; u.timer = 10 + Math.random() * 30; }
         if (u.a !== u.target) {
           u.a += Math.sign(u.target - u.a) * Math.min(Math.abs(u.target - u.a), dt * OPEN_SPEED);
           setCanopy(i);
@@ -214,6 +229,7 @@ function umbrellaSet(spots, k, pillarMap, fans) {
         }
       }
       if (moved) canopy.instanceMatrix.needsUpdate = canopy.morphTexture.needsUpdate = true;
+      else animating = false;   // all in place: nothing to do until the time of day changes
     },
   };
 }
@@ -247,6 +263,10 @@ export function buildUmbrellas() {
 
   // lower graphics shows fewer outer umbrellas; hidden ones don't block the player
   onQuality(q => big.setShown(q.umbrellas));
+  // In reality the umbrellas open in the morning and fold up after sunset. Here most are open by day with a few
+  // closed, and most are closed after dark.
+  const OPEN = { Day: .8, Golden: .75, Maghrib: .3, Night: .15 };
+  onTimeOfDay((t, name) => { const s = OPEN[name] ?? .8; big.setOpenShare(s); small.setOpenShare(s); });
 
   return {
     total: big.count + small.count,

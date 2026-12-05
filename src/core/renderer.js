@@ -19,10 +19,18 @@ scene.fog = new THREE.FogExp2(0xcbd9e4, .0006);
 
 export const camera = new THREE.PerspectiveCamera(60, 1, .5, 4200);
 
+/** Fit the view to the screen. On a wide screen the view is 60° high; on a tall one (a phone held upright) that
+ *  would leave only ~30° side to side, like looking through a tube, so the view widens to keep at least 62°
+ *  across (up to 88° high). */
 export function resize() {
-  renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight;
+  const w = innerWidth, h = innerHeight, aspect = w / h;
+  renderer.setSize(w, h, false);
+  camera.aspect = aspect;
+  const minAcross = 62 * Math.PI / 180;
+  const fitAcross = 2 * Math.atan(Math.tan(minAcross / 2) / aspect) * 180 / Math.PI;
+  camera.fov = Math.min(88, Math.max(60, fitAcross));
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
+addEventListener('orientationchange', () => setTimeout(() => dispatchEvent(new Event('resize')), 250));
 resize();

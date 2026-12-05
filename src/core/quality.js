@@ -2,6 +2,7 @@
 import { GRAPHICS } from '../data/config.js';
 import { renderer, scene, resize } from './renderer.js';
 import { sun, setCloudCount, setReflections } from './sky.js';
+import { saveQuality } from './detail.js';
 
 export const qualityNames = Object.keys(GRAPHICS);
 export let qualityName = 'Medium';
@@ -33,7 +34,10 @@ export function updateResolution(dt) {
   if (next !== resolution) { resolution = next; applyPixelRatio(); }
 }
 
-export function setQuality(name) {
+/** Switch graphics quality. `remember`: keep it for the next visit on this device. */
+export function setQuality(name, remember = false) {
+  if (!GRAPHICS[name]) name = 'Medium';
+  if (remember) saveQuality(name);
   qualityName = name;
   quality = GRAPHICS[name];
   resolution = 1;
@@ -41,6 +45,9 @@ export function setQuality(name) {
   renderer.shadowMap.enabled = !!quality.shadowMapSize;
   sun.castShadow = !!quality.shadowMapSize;
   if (quality.shadowMapSize) {
+    const r = quality.shadowRange || 60, cam = sun.shadow.camera;
+    Object.assign(cam, { left: -r, right: r, top: r, bottom: -r });
+    cam.updateProjectionMatrix();
     sun.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   }

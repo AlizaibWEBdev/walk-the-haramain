@@ -64,7 +64,9 @@ function buildUhud() {
     for (let i = 0; i < 900; i++) {
       const v = 120 + Math.random() * 80 | 0;
       g.fillStyle = `rgb(${v},${v * .86 | 0},${v * .68 | 0})`;
-      g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      g.beginPath();   // small rounded pebbles (squares would show as squares in Ultra's sharp textures)
+      g.ellipse(Math.random() * w, Math.random() * h, .7 + Math.random() * .7, .5 + Math.random() * .6, Math.random() * 3, 0, 7);
+      g.fill();
     }
   }, 8, 5);
   add(box(W, .2, D), lambert(0xffffff, { map: gravel }), SHUHADA.x, .1, SHUHADA.z, null, true);

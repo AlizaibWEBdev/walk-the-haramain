@@ -4,6 +4,9 @@ import { renderer, scene, camera } from './core/renderer.js';
 import { renderFrame, updateEye } from './core/post.js';
 import { ceilingAt } from './core/collision.js';
 import { updateCulling } from './core/optimize.js';
+import { isTouchDevice } from './core/input.js';
+import { ULTRA, savedQuality } from './core/detail.js';
+import { applyRelief } from './core/relief.js';
 import { updateSky } from './core/sky.js';
 import { setQuality, updateResolution } from './core/quality.js';
 import { setTimeOfDay } from './core/timeOfDay.js';
@@ -14,6 +17,7 @@ import { audio } from './core/audio.js';
 import { buildMadinah } from './scenes/madinah/index.js';
 
 const place = buildMadinah();
+if (ULTRA) applyRelief(scene);   // normal maps from every painted texture
 
 function teleport(x, z, yaw) {
   view.yaw = yaw;
@@ -29,7 +33,8 @@ if (import.meta.env.DEV) {
   window.umrah = { player, view, teleport, place, renderer, scene, camera, setQuality, setTimeOfDay, setFirstPerson, audio };
   import('three').then(THREE => window.umrah.THREE = THREE);
 }
-setQuality(matchMedia('(pointer:coarse)').matches ? 'Low' : 'Medium');
+// phones and tablets start light; whatever is picked in Settings is remembered on the device
+setQuality(savedQuality() || (isTouchDevice ? 'Low' : 'Medium'));
 setTimeOfDay('Day', true);
 
 let last = performance.now();

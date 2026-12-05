@@ -3,7 +3,11 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1410">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Virtual Umrah</title>
   <link rel="icon" href="data:,">
 </head>
@@ -19,6 +23,7 @@
     <label>Naats <select id="naat"><option value="1">On</option><option value="0">Off (muted)</option></select></label>
     <label>View <select id="pv"><option value="1">1st person</option><option value="0">3rd person</option></select></label>
     <label>Go to <select id="tp"></select></label>
+    <button id="fs" type="button" hidden>Full screen</button>
   </div>
   <div id="joy">
     <div id="knob"></div>

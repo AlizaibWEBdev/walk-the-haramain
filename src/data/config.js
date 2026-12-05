@@ -8,11 +8,15 @@
 //   clouds         number of clouds
 //   crowd          number of pilgrims (walking crowds use a bit more, spread over the bigger map)
 //   bloom          lamps and lit windows glow at dusk and night (only used with ambientOcclusion, i.e. High)
-//   ambientOcclusion  soft shadows where surfaces meet (costly: High only)
+//   ambientOcclusion  soft shadows where surfaces meet (costly: High and Ultra)
+//   shadowRange    sun shadows reach this far around the player, metres (default 60)
+// Ultra also paints every texture up to 4 × sharper, loads 2048 px photos and gives surfaces relief (normal maps):
+// for strong graphics chips. Switching into or out of it reloads the page (see src/core/detail.js).
 export const GRAPHICS = {
-  Low: { pixelRatio: 1, shadowMapSize: 0, umbrellas: 100, reflections: false, clouds: 6, crowd: 60, bloom: false, ambientOcclusion: false },
+  Low: { pixelRatio: 1.25, shadowMapSize: 0, umbrellas: 100, reflections: false, clouds: 6, crowd: 60, bloom: false, ambientOcclusion: false },
   Medium: { pixelRatio: 1.5, shadowMapSize: 1024, umbrellas: 999, reflections: true, clouds: 12, crowd: 150, bloom: true, ambientOcclusion: false },
   High: { pixelRatio: 2, shadowMapSize: 2048, umbrellas: 999, reflections: true, clouds: 20, crowd: 300, bloom: true, ambientOcclusion: true },
+  Ultra: { pixelRatio: 3, shadowMapSize: 4096, shadowRange: 90, umbrellas: 999, reflections: true, clouds: 24, crowd: 400, bloom: true, ambientOcclusion: true },
 };
 
 // Audio: put your own recordings in public/ and write their file names here. Empty = silent.

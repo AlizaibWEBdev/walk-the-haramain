@@ -5,6 +5,8 @@
  * the image and the texture updates in place (clones made by repeated() update too).
  */
 import { canvasTexture } from './helpers.js';
+import { PHOTO_FOLDER, ULTRA } from './detail.js';
+import { reliefRepainted } from './relief.js';
 
 const cache = new Map();
 
@@ -15,7 +17,7 @@ export function loadPhoto(name) {
       const img = new Image();
       img.onload = () => resolve(img);
       img.onerror = () => reject(new Error('texture not found: ' + name));
-      img.src = import.meta.env.BASE_URL + 'textures/' + name;
+      img.src = import.meta.env.BASE_URL + PHOTO_FOLDER + name;   // 2048 px in Ultra, else 1024 (same photos)
     }));
   }
   return cache.get(name);
@@ -27,6 +29,7 @@ export function paintPhoto(texture, name, paint) {
     const [w, h] = texture.userData.size;
     paint(texture.image.getContext('2d'), w, h, img);
     texture.needsUpdate = true;
+    reliefRepainted(texture.image);   // its relief (Ultra) follows the new picture
   }).catch(e => console.warn(e.message));
 }
 
@@ -40,14 +43,17 @@ export function photoTexture(name, w, h, draw, repeatX = 1, repeatY = 1, scale =
 const details = new Map();
 
 /** Lay only the detail of a photo (veins, cracks, grain) over what is already painted, keeping its colours.
- *  crop = [x, y, w, h] in photo pixels. strength 1 = as in the photo. */
-export function photoDetail(g, img, x, y, w, h, strength = 1, crop = [0, 0, img.width, img.height]) {
+ *  crop = [x, y, w, h] in pixels of the 1024 px photo (the 2048 px one is cropped at the same place).
+ *  strength 1 = as in the photo. */
+export function photoDetail(g, img, x, y, w, h, strength = 1, crop = [0, 0, 1024, 1024]) {
   const key = img.src + crop.join() + strength;
   let layer = details.get(key);
   if (!layer) {
+    const k = img.width / 1024, max = ULTRA ? 2048 : 1024;
+    crop = crop.map(v => v * k);
     layer = document.createElement('canvas');
-    layer.width = Math.min(crop[2], 1024);
-    layer.height = Math.min(crop[3], 1024);
+    layer.width = Math.min(crop[2], max);
+    layer.height = Math.min(crop[3], max);
     const lg = layer.getContext('2d', { willReadFrequently: true });
     lg.drawImage(img, ...crop, 0, 0, layer.width, layer.height);
     const data = lg.getImageData(0, 0, layer.width, layer.height), p = data.data;

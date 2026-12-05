@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { addObject, lambert, dummy } from '../../core/helpers.js';
 import { onQuality } from '../../core/quality.js';
+import { standAt } from '../../core/floors.js';
 import { standingBody, standingSkin, capGeometry, drapeGeometry, clothingColour, headColour, headwear } from '../shared/people.js';
 import { AVENUE, QUBA, SHUHADA, WALL_X, WALL_S, WALL_N, OLD_X, WING_S, BAQI } from './layout.js';
 
@@ -76,7 +77,7 @@ export function buildCrowd() {
         const bob = Math.abs(Math.sin(p.phase)) * .025;
         dummy.rotation.set(0, p.speed > 0 ? 0 : Math.PI, Math.sin(p.phase) * .02);
         dummy.scale.setScalar(p.scale);
-        dummy.position.set(p.x, bob, p.z);
+        dummy.position.set(p.x, standAt(p.x, p.z) + bob, p.z);
         dummy.updateMatrix();
         put(bodies, n, p.colour);
         put(skins, n, p.head);

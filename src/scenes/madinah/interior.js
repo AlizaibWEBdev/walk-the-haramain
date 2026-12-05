@@ -289,7 +289,7 @@ function ceilingOpenings() {
       g.fillRect(cx(x0), cy(WING_S + 1.2), (x1 - x0) * PX, (WING_S + 1.2 - IN_Z0) * PX);
     }
     for (const [x, z] of SLIDING_DOMES) { g.beginPath(); g.arc(cx(x), cy(z), SLIDING_DOME_R * PX, 0, 7); g.fill(); }
-  });
+  }, 1, 1, 0, 1, false);   // a mask: Ultra's extra detail would only cost memory
 }
 
 /* Seen from inside, each sliding dome is a painted dome (a sixteen-point star of brown, gold and turquoise)

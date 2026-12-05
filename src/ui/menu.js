@@ -2,6 +2,7 @@
  * naats on/off, first/third person and quick travel. The panel stays out of the way until the gear is clicked. */
 import { timeNames, currentTime, setTimeOfDay, onTimeOfDay } from '../core/timeOfDay.js';
 import { qualityNames, qualityName, setQuality, onQuality } from '../core/quality.js';
+import { ULTRA, saveQuality } from '../core/detail.js';
 import { view, setFirstPerson, onViewChange } from '../player/camera.js';
 import { audio } from '../core/audio.js';
 
@@ -34,7 +35,16 @@ export function setupMenu(place, teleport) {
   const gq = $('gq');
   gq.replaceChildren(...qualityNames.map(n => new Option(n, n)));
   gq.value = qualityName;
-  gq.onchange = () => { setQuality(gq.value); done(gq); };
+  gq.onchange = () => {
+    // Ultra paints its textures while the place is built: going into or out of it means building again
+    if ((gq.value === 'Ultra') !== ULTRA) {
+      saveQuality(gq.value);
+      location.reload();
+      return;
+    }
+    setQuality(gq.value, true);
+    done(gq);
+  };
   onQuality((q, name) => gq.value = name);
 
   // naats on / off
@@ -61,4 +71,20 @@ export function setupMenu(place, teleport) {
     open(false);
   };
   if (view.firstPerson) pv.value = '1';
+
+  // full screen (phones and tablets that allow it: hides the browser bars)
+  const fs = $('fs'), root = document.documentElement;
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  const current = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (request) {
+    fs.hidden = false;
+    fs.onclick = () => {
+      if (current()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else request.call(root).catch?.(() => { });
+      open(false);
+    };
+    const label = () => fs.textContent = current() ? 'Exit full screen' : 'Full screen';
+    addEventListener('fullscreenchange', label);
+    addEventListener('webkitfullscreenchange', label);
+  }
 }

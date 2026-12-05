@@ -5,7 +5,8 @@ import { scene } from '../core/renderer.js';
 import { cylinder, lambert } from '../core/helpers.js';
 import { mats } from '../core/materials.js';
 import { keys, joystick } from '../core/input.js';
-import { blocked, groundAt } from '../core/collision.js';
+import { blocked } from '../core/collision.js';
+import { standAt } from '../core/floors.js';
 import { capGeometry, STANDING_HEAD } from '../scenes/shared/people.js';
 
 /** The thobe without arms (the player's arms swing, so they are separate). */
@@ -69,7 +70,7 @@ export function showPlayer(on) { group.visible = on; }
 
 /** Put the player at (x, z), facing away from a camera that looks along `yaw`. */
 export function placePlayer(x, z, yaw) {
-  group.position.set(x, groundAt(x, z), z);
+  group.position.set(x, standAt(x, z), z);
   player.face = yaw + Math.PI;
 }
 
@@ -93,7 +94,9 @@ export function updatePlayer(dt, t, yaw) {
     // try x and z separately so the player slides along walls
     if (!blocked(nx, p.z, RADIUS)) p.x = Math.max(-WORLD_LIMIT, Math.min(WORLD_LIMIT, nx));
     if (!blocked(p.x, nz, RADIUS)) p.z = Math.max(-WORLD_LIMIT, Math.min(WORLD_LIMIT, nz));
-    p.y = groundAt(p.x, p.z);
+    // feet on the floor under the player; stepping up and down kerbs and carpets is eased a little
+    const floorY = standAt(p.x, p.z);
+    p.y = Math.abs(floorY - p.y) > .6 ? floorY : p.y + (floorY - p.y) * Math.min(1, dt * 18);
     // turn smoothly towards the walking direction
     let d = Math.atan2(dx, dz) - player.face;
     d = Math.atan2(Math.sin(d), Math.cos(d));
